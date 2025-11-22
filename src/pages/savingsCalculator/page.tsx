@@ -5,6 +5,7 @@ import { SavingsProductsSelectList } from './components/SavingsProductSelectList
 import { SavingsCalculateResultList } from './components/SavingsCalculateResultList';
 import { TextFieldCommaizedNumber } from './components/TextFieldCommaizedNumber';
 import { useSavingsGoalStore } from './stores/savingsGoalStore';
+import { filterSavingsProducts, recommendSavingsProducts } from './utils/savingsProducts';
 
 export function SavingsCalculatorPage() {
   return (
@@ -130,11 +131,7 @@ function SavingsProductsList({
   const monthlyAmount = useSavingsGoalStore(state => state.monthlyAmount);
   const term = useSavingsGoalStore(state => state.term);
 
-  const filteredSavingsProducts = savingsProducts.filter(
-    product =>
-      (!monthlyAmount || (product.minMonthlyAmount <= monthlyAmount && monthlyAmount <= product.maxMonthlyAmount)) &&
-      (!term || product.availableTerms === term)
-  );
+  const filteredSavingsProducts = filterSavingsProducts({ products: savingsProducts, monthlyAmount, term });
 
   return <SavingsProductsSelectList products={filteredSavingsProducts} selectedId={selectedId} onSelect={onSelect} />;
 }
@@ -189,17 +186,10 @@ function SavingsProductsRecommendList({
   const monthlyAmount = useSavingsGoalStore(state => state.monthlyAmount);
   const term = useSavingsGoalStore(state => state.term);
 
-  const filteredSavingsProducts = savingsProducts.filter(
-    product =>
-      (!monthlyAmount || (product.minMonthlyAmount <= monthlyAmount && monthlyAmount <= product.maxMonthlyAmount)) &&
-      (!term || product.availableTerms === term)
-  );
-
-  const recommendedSavingsProducts = filteredSavingsProducts
-    .sort((a, b) => {
-      return b.annualRate - a.annualRate;
-    })
-    .slice(0, 2);
+  const recommendedSavingsProducts = recommendSavingsProducts({
+    products: filterSavingsProducts({ products: savingsProducts, monthlyAmount, term }),
+    count: 2,
+  });
 
   return (
     <SavingsProductsSelectList products={recommendedSavingsProducts} selectedId={selectedId} onSelect={onSelect} />
