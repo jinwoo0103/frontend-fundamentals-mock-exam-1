@@ -1,6 +1,6 @@
 import { Assets, colors, ListRow } from 'tosslib';
-import { SavingsProduct } from '../apis/useSavingsProducts';
 import { commaizeNumber } from '../utils/number';
+import { SavingsProduct } from 'remotes/queryOptions';
 
 export function SavingsProductsSelectList({
   products,

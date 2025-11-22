@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Border, ListHeader, ListRow, NavigationBar, SelectBottomSheet, Spacing, Tab } from 'tosslib';
-import { SavingsProduct, useSavingsProducts } from './apis/useSavingsProducts';
 import { SavingsProductsSelectList } from './components/SavingsProductSelectList';
 import { SavingsCalculateResultList } from './components/SavingsCalculateResultList';
 import { TextFieldCommaizedNumber } from './components/TextFieldCommaizedNumber';
 import { useSavingsGoalStore } from './stores/savingsGoalStore';
 import { filterSavingsProducts, recommendSavingsProducts } from './utils/savingsProducts';
+import { apiSavingsProductsQueryOptions, SavingsProduct } from 'remotes/queryOptions';
+import { useSuspenseQuery } from '@tanstack/react-query';
 
 export function SavingsCalculatorPage() {
   return (
@@ -88,7 +89,7 @@ function SavingsProductsResultsSection() {
 
   return (
     <>
-      <Tab onChange={value => setSelectedTab(value)}>
+      <Tab onChange={setSelectedTab}>
         <Tab.Item value="products" selected={selectedTab === 'products'}>
           적금 상품
         </Tab.Item>
@@ -98,7 +99,11 @@ function SavingsProductsResultsSection() {
       </Tab>
 
       {selectedTab === 'products' && (
-        <SavingsProductsList selectedId={selectedSavingsProduct?.id} onSelect={setSelectedSavingsProduct} />
+        <Suspense
+          fallback={<ListRow contents={<ListRow.Texts type="1RowTypeA" top="적금 상품을 불러오고 있어요..." />} />}
+        >
+          <SavingsProductsList selectedId={selectedSavingsProduct?.id} onSelect={setSelectedSavingsProduct} />
+        </Suspense>
       )}
 
       {selectedTab === 'results' && (
@@ -111,7 +116,16 @@ function SavingsProductsResultsSection() {
 
           <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
           <Spacing size={12} />
-          <SavingsProductsRecommendList selectedId={selectedSavingsProduct?.id} onSelect={setSelectedSavingsProduct} />
+          <Suspense
+            fallback={
+              <ListRow contents={<ListRow.Texts type="1RowTypeA" top="추천 상품 목록을 불러오고 있어요..." />} />
+            }
+          >
+            <SavingsProductsRecommendList
+              selectedId={selectedSavingsProduct?.id}
+              onSelect={setSelectedSavingsProduct}
+            />
+          </Suspense>
           <Spacing size={40} />
         </>
       )}
@@ -126,7 +140,7 @@ function SavingsProductsList({
   selectedId: string | undefined;
   onSelect?: (product: SavingsProduct) => void;
 }) {
-  const savingsProducts = useSavingsProducts();
+  const { data: savingsProducts } = useSuspenseQuery(apiSavingsProductsQueryOptions());
 
   const monthlyAmount = useSavingsGoalStore(state => state.monthlyAmount);
   const term = useSavingsGoalStore(state => state.term);
@@ -141,8 +155,12 @@ function SavingsCalculateResult({ savingsProduct }: { savingsProduct?: SavingsPr
   const term = useSavingsGoalStore(state => state.term);
   const targetAmount = useSavingsGoalStore(state => state.targetAmount);
 
-  if (!monthlyAmount || !term || !targetAmount || !savingsProduct) {
+  if (!savingsProduct) {
     return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상품을 선택해주세요." />} />;
+  }
+
+  if (!monthlyAmount || !term || !targetAmount) {
+    return <ListRow contents={<ListRow.Texts type="1RowTypeA" top="상단의 저축 목표를 입력해주세요." />} />;
   }
 
   // 최종 금액 = 월 납입액 * 저축 기간 * (1 + 연이자율 * 0.5)
@@ -181,7 +199,7 @@ function SavingsProductsRecommendList({
   selectedId: string | undefined;
   onSelect?: (product: SavingsProduct) => void;
 }) {
-  const savingsProducts = useSavingsProducts();
+  const { data: savingsProducts } = useSuspenseQuery(apiSavingsProductsQueryOptions());
 
   const monthlyAmount = useSavingsGoalStore(state => state.monthlyAmount);
   const term = useSavingsGoalStore(state => state.term);

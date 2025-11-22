@@ -1,4 +1,4 @@
-import { SavingsProduct } from '../apis/useSavingsProducts';
+import { SavingsProduct } from 'remotes/queryOptions';
 
 export function filterSavingsProducts({
   products,
