@@ -7,55 +7,33 @@ import { TextFieldCommaizedNumber } from './components/TextFieldCommaizedNumber'
 import { useSavingsGoalStore } from './stores/savingsGoalStore';
 
 export function SavingsCalculatorPage() {
-  const [selectedSavingsProduct, setSelectedSavingsProduct] = useState<SavingsProduct | undefined>(undefined);
-  const [selectedTab, setSelectedTab] = useState<string>('products');
-
-  function onSelectSavingsProduct(product: SavingsProduct) {
-    setSelectedSavingsProduct(product);
-  }
-
   return (
     <>
+      {/* 타이틀 */}
       <NavigationBar title="적금 계산기" />
       <Spacing size={16} />
 
-      <SavingsGoalTargetAmount />
-      <Spacing size={16} />
-      <SavingsGoalMonthlyAmount />
-      <Spacing size={16} />
-      <SavingsGoalTerm />
+      {/* 목표 입력받는 영역 */}
+      <SavingsGoalSection />
 
       <Spacing size={24} />
       <Border height={16} />
       <Spacing size={8} />
 
-      <Tab onChange={value => setSelectedTab(value)}>
-        <Tab.Item value="products" selected={selectedTab === 'products'}>
-          적금 상품
-        </Tab.Item>
-        <Tab.Item value="results" selected={selectedTab === 'results'}>
-          계산 결과
-        </Tab.Item>
-      </Tab>
+      {/* 적금 상품, 계산 결과 영역 */}
+      <SavingsProductsResultsSection />
+    </>
+  );
+}
 
-      {selectedTab === 'products' && (
-        <SavingsProductsList selectedId={selectedSavingsProduct?.id} onSelect={onSelectSavingsProduct} />
-      )}
-
-      {selectedTab === 'results' && (
-        <>
-          <Spacing size={8} />
-          <SavingsCalculateResult savingsProduct={selectedSavingsProduct} />
-          <Spacing size={8} />
-          <Border height={16} />
-          <Spacing size={8} />
-
-          <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
-          <Spacing size={12} />
-          <SavingsProductsRecommendList selectedId={selectedSavingsProduct?.id} onSelect={onSelectSavingsProduct} />
-          <Spacing size={40} />
-        </>
-      )}
+function SavingsGoalSection() {
+  return (
+    <>
+      <SavingsGoalTargetAmount />
+      <Spacing size={16} />
+      <SavingsGoalMonthlyAmount />
+      <Spacing size={16} />
+      <SavingsGoalTerm />
     </>
   );
 }
@@ -100,6 +78,43 @@ function SavingsGoalTerm() {
       <SelectBottomSheet.Option value={12}>12개월</SelectBottomSheet.Option>
       <SelectBottomSheet.Option value={24}>24개월</SelectBottomSheet.Option>
     </SelectBottomSheet>
+  );
+}
+
+function SavingsProductsResultsSection() {
+  const [selectedSavingsProduct, setSelectedSavingsProduct] = useState<SavingsProduct | undefined>(undefined);
+  const [selectedTab, setSelectedTab] = useState<string>('products');
+
+  return (
+    <>
+      <Tab onChange={value => setSelectedTab(value)}>
+        <Tab.Item value="products" selected={selectedTab === 'products'}>
+          적금 상품
+        </Tab.Item>
+        <Tab.Item value="results" selected={selectedTab === 'results'}>
+          계산 결과
+        </Tab.Item>
+      </Tab>
+
+      {selectedTab === 'products' && (
+        <SavingsProductsList selectedId={selectedSavingsProduct?.id} onSelect={setSelectedSavingsProduct} />
+      )}
+
+      {selectedTab === 'results' && (
+        <>
+          <Spacing size={8} />
+          <SavingsCalculateResult savingsProduct={selectedSavingsProduct} />
+          <Spacing size={8} />
+          <Border height={16} />
+          <Spacing size={8} />
+
+          <ListHeader title={<ListHeader.TitleParagraph fontWeight="bold">추천 상품 목록</ListHeader.TitleParagraph>} />
+          <Spacing size={12} />
+          <SavingsProductsRecommendList selectedId={selectedSavingsProduct?.id} onSelect={setSelectedSavingsProduct} />
+          <Spacing size={40} />
+        </>
+      )}
+    </>
   );
 }
 
